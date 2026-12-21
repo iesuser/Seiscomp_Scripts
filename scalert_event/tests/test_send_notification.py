@@ -50,13 +50,16 @@ def test_subject(make_assessment):
 def test_staff_body_starts_with_staff_only(make_assessment):
     body = build_body(make_assessment(Audience.STAFF), 41.6071, 43.5676)
     lines = body.splitlines()
-    assert lines[0] == "STAFF ONLY."
-    assert lines[1] == "Automatic: 2026-10-07 09:15:03. mag=3.2ML. საქართველო. ქალაქი გორი:5კმ."
-    assert lines[2] == "https://www.google.com/maps/place/41.61,43.57"
+    assert lines[0] == "Staging Server."
+    assert lines[1] == "STAFF ONLY."
+    assert lines[2] == "Automatic: 2026-10-07 09:15:03. mag=3.2ML. საქართველო. ქალაქი გორი:5კმ."
+    assert lines[3] == "https://www.google.com/maps/place/41.61,43.57"
 
 
 def test_all_body_has_no_staff_line(make_assessment):
-    assert not build_body(make_assessment(Audience.ALL), 41.6, 43.5).startswith("STAFF ONLY.")
+    lines = build_body(make_assessment(Audience.ALL), 41.6, 43.5).splitlines()
+    assert lines[0] == "Staging Server."
+    assert "STAFF ONLY." not in lines
 
 
 def test_send_hides_recipients(recipients_file, make_assessment):

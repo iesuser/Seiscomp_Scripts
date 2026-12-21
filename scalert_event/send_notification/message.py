@@ -3,6 +3,8 @@
 from automate_events import Audience, EventAssessment
 
 # Fixed parts of the notification text.
+# First line of every SMS and email body, whoever the audience is.
+SERVER_LABEL = "Staging Server."
 SHAKEMAP_LINK = "Shakemap: https://shorturl.at/ibvtX"
 IES_EVENTS_PAGE = "https://ies.iliauni.edu.ge/?page_id=121"
 SIGNATURE = (
@@ -19,8 +21,9 @@ def build_subject(assessment: EventAssessment) -> str:
 def build_body(assessment: EventAssessment, latitude: float, longitude: float) -> str:
     """Plain-text notification body.
 
-    Layout (the first line only for staff-only events):
+    Layout ("STAFF ONLY." only for staff-only events):
 
+        Staging Server.
         STAFF ONLY.
         Automatic: <local time>. mag=<value><type>. <location>
         <Google Maps link>
@@ -31,7 +34,7 @@ def build_body(assessment: EventAssessment, latitude: float, longitude: float) -
 
         <signature>
     """
-    lines = []
+    lines = [SERVER_LABEL]
     if assessment.audience is Audience.STAFF:
         lines.append("STAFF ONLY.")
     lines += [
@@ -50,6 +53,7 @@ def build_body(assessment: EventAssessment, latitude: float, longitude: float) -
 def build_sms_text(assessment: EventAssessment, latitude: float, longitude: float) -> str:
     """Build the SMS alert with the event location and map links.
 
+        Staging Server.
         [STAFF ONLY.\n]
         Automatic: <local time>. mag=<value><type>. <location>
         https://www.google.com/maps/place/<rounded latitude>,<rounded longitude>
@@ -62,7 +66,7 @@ def build_sms_text(assessment: EventAssessment, latitude: float, longitude: floa
     )
     if assessment.audience is Audience.STAFF:
         text = "STAFF ONLY.\n" + text
-    return text
+    return f"{SERVER_LABEL}\n{text}"
 
 
 def _summary(assessment: EventAssessment) -> str:

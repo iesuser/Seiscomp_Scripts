@@ -81,11 +81,13 @@ def test_staff_gets_only_active_staff_numbers(numbers_file):
 
 def test_sms_text(make_assessment):
     assert build_sms_text(make_assessment(Audience.ALL), 41.98, 44.11) == (
+        "Staging Server.\n"
         "Automatic: 2026-10-07 09:15:03. mag=3.2ML. საქართველო. ქალაქი გორი:5კმ.\n"
         "https://www.google.com/maps/place/41.98,44.11\n"
         "Shakemap: https://shorturl.at/ibvtX"
     )
-    assert build_sms_text(make_assessment(Audience.STAFF), 41.98, 44.11).startswith("STAFF ONLY.\nAutomatic: ")
+    assert build_sms_text(make_assessment(Audience.STAFF), 41.98, 44.11).startswith(
+        "Staging Server.\nSTAFF ONLY.\nAutomatic: ")
 
 
 def test_magti_delivers_everything(sms_settings):
@@ -161,7 +163,7 @@ def test_send_event_sms_to_staff(numbers_file, make_assessment):
                           sender=sender, recipients_file=numbers_file)
     message, numbers = sender.calls[0]
     assert numbers == ["995555111111"]
-    assert message.startswith("STAFF ONLY.\n")
+    assert message.startswith("Staging Server.\nSTAFF ONLY.\n")
 
 
 def test_send_event_sms_dry_run(numbers_file, make_assessment):
